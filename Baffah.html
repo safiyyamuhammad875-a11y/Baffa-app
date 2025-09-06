@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Baffah Investment - Fixed</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#f6f8ff; color:#111; }
+  .top-bar { display:flex; justify-content:space-between; align-items:center; padding:14px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+  .btn { background:#4a6cf7; color:#fff; padding:10px 14px; border-radius:8px; text-decoration:none; font-size:14px; border:none; cursor:pointer; }
+  .secondary { background:#e6e9ff; color:#1b2b7a; }
+  .balance-card { margin:16px; padding:18px; border-radius:12px; background:#eef3ff; }
+  .services { margin:16px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .service { background:#fff; border-radius:10px; padding:12px; text-align:center; font-size:13px; box-shadow:0 1px 4px rgba(0,0,0,0.06); cursor:pointer; }
+  .section { display:none; margin:16px; padding:12px; background:#fff; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+  .section.active { display:block; }
+  .notification { background:#eef3ff; padding:10px; margin:8px 0; border-radius:6px; }
+  input, select { width:100%; padding:8px; margin-top:8px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box; }
+  label { display:block; margin-top:8px; font-size:13px; }
+  .plan { padding:10px; border-radius:8px; border:1px solid #eee; margin-bottom:8px; cursor:pointer; }
+  .plan.selected { background:#4a6cf7; color:#fff; border-color:#4a6cf7; }
+  .small { font-size:12px; color:#666; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div id="greeting">Hi, Guest 👋</div>
+    <div>
+      <button id="notifBtn" class="btn secondary">🔔</button>
+      <button id="openLoginBtn" class="btn">Login / SignUp</button>
+    </div>
+  </div>
+
+  <div class="balance-card">
+    <h4>Available Balance</h4>
+    <h2 id="balance">$0.00</h2>
+    <p id="acctInfo" class="small">Account: N/A</p>
+    <div style="margin-top:8px;">
+      <button id="openDepositBtn" class="btn secondary">Deposit</button>
+      <button id="openReferBtn" class="btn secondary">My Referral</button>
+    </div>
+  </div>
+
+  <div class="services">
+    <h4>Services</h4>
+    <div class="grid">
+      <div class="service" id="svcDeposit">Deposit</div>
+      <div class="service" id="svcInvest">Invest</div>
+      <div class="service" id="svcStream">Stream & Earn</div>
+      <div class="service" id="svcWithdraw">Withdraw</div>
+      <div class="service" id="svcRefer">Refer & Earn</div>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div class="section" id="homeSection">
+    <h3>Dashboard</h3>
+    <div id="activePlans"></div>
+  </div>
+
+  <div class="section" id="loginSection">
+    <h3>Login / Sign Up</h3>
+
+    <div id="loginForm">
+      <label>Username or Email</label>
+      <input id="loginId" placeholder="username or email">
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="password">
+      <button id="btnLogin" class="btn">Login</button>
+      <p class="small">Don't have an account? <span id="toSignup" style="color:#4a6cf7; cursor:pointer;">Sign up</span></p>
+    </div>
+
+    <div id="signupForm" style="display:none;">
+      <label>Username (unique)</label>
+      <input id="signupUser" placeholder="username">
+      <label>Email</label>
+      <input id="signupEmail" placeholder="email">
+      <label>Password</label>
+      <input id="signupPass" type="password" placeholder="password">
+      <label>Referral (optional)</label>
+      <input id="signupRef" placeholder="referrer username (optional)">
+      <button id="btnSignup" class="btn">Create account</button>
+      <p class="small">Already have account? <span id="toLogin" style="color:#4a6cf7; cursor:pointer;">Login</span></p>
+    </div>
+  </div>
+
+  <div class="section" id="depositSection">
+    <h3>Deposit (min $2)</h3>
+    <input id="depositAmt" type="number" placeholder="Enter amount (e.g. 5)">
+    <button id="btnDeposit" class="btn">Deposit</button>
+  </div>
+
+  <div class="section" id="investSection">
+    <h3>Invest</h3>
+    <div class="plan" data-amount="1">$1 — Daily $0.10 (60 days)</div>
+    <div class="plan" data-amount="5">$5 — Daily $0.50 (60 days)</div>
+    <div class="plan" data-amount="10">$10 — Daily $1.00 (60 days)</div>
+    <div class="plan" data-amount="50">$50 — Daily $5.00 (60 days)</div>
+    <div class="plan" data-amount="100">$100 — Daily $10.00 (60 days)</div>
+
+    <label>Or custom amount (daily = 10% of amount)</label>
+    <input id="customInvest" type="number" placeholder="Enter custom (e.g. 25)">
+    <p id="customDaily" class="small">Daily earnings: $0</p>
+    <button id="btnBuyInvest" class="btn">Buy Investment</button>
+  </div>
+
+  <div class="section" id="streamSection">
+    <h3>Stream & Earn</h3>
+    <div class="plan" data-price="10" data-daily="3"> $10 — 5 music — daily $3 </div>
+    <div class="plan" data-price="20" data-daily="6"> $20 — 5 music — daily $6 </div>
+    <div class="plan" data-price="40" data-daily="9"> $40 — 1 music — daily $9 </div>
+    <div class="plan" data-price="100" data-daily="15"> $100 — 10 music — daily $15 </div>
+    <button id="btnBuyStream" class="btn">Buy Stream Plan</button>
+  </div>
+
+  <div class="section" id="withdrawSection">
+    <h3>Withdraw (min $10)</h3>
+    <label>Amount</label>
+    <input id="withdrawAmt" type="number" placeholder="Amount">
+    <label>Account Number</label>
+    <input id="withdrawAcc" placeholder="Account number">
+    <label>Account Name</label>
+    <input id="withdrawName" placeholder="Account name">
+    <button id="btnWithdraw" class="btn">Withdraw</button>
+  </div>
+
+  <div class="section" id="referSection">
+    <h3>Refer & Earn</h3>
+    <p class="small">Invite friends and earn 20% of their earnings</p>
+    <label>Your referral link</label>
+    <input id="refLink" readonly>
+    <button id="btnCopyRef" class="btn">Copy Referral Link</button>
+  </div>
+
+  <div class="section" id="notifSection">
+    <h3>Notifications</h3>
+    <div id="notifList"></div>
+  </div>
+
+<script>
+/* ----- Storage keys ----- */
+const USERS_KEY = 'baffah_users_fixed_v1';
+const CURRENT_KEY = 'baffah_current_fixed_v1';
+
+/* ----- Load state ----- */
+function loadUsers(){ try{ return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }catch(e){ return {}; } }
+function saveUsers(u){ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+function saveCurrent(name){ if(name) localStorage.setItem(CURRENT_KEY, name); else localStorage.removeItem(CURRENT_KEY); }
+function loadCurrent(){ return localStorage.getItem(CURRENT_KEY) || null; }
+
+let users = loadUsers();
+let currentUser = loadCurrent();
+
+/* ----- UI refs ----- */
+const greeting = document.getElementById('greeting');
+const balanceEl = document.getElementById('balance');
+const acctInfo = document.getElementById('acctInfo');
+const notifList = document.getElementById('notifList');
+const refLinkInput = document.getElementById('refLink');
+const notifBtn = document.getElementById('notifBtn');
+
+/* notifications helper */
+function notify(msg){
+  const d = document.createElement('div');
+  d.className = 'notification';
+  d.textContent = (new Date()).toLocaleString() + ' — ' + msg;
+  notifList.prepend(d);
+  // also show a short toast in page (prepend to notif area in main)
+  const mini = document.createElement('div');
+  mini.className = 'notification';
+  mini.style.marginBottom = '4px';
+  mini.textContent = msg;
+  const target = document.querySelector('#notifList');
+  // also show under main notifications area (duplicate)
+  // don't spam: simply console.log too
+  console.log('NOTIF:', msg);
+  // keep a visible list in the page top area:
+  const topBox = document.querySelector('#notifList');
+  // topBox already used above — done.
+}
+
+/* ----- show sections ----- */
+function hideAllSections(){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); }
+function showSection(id){ hideAllSections(); const el = document.getElementById(id); if(el) el.classList.add('active'); }
+
+/* ----- update UI according to currentUser ----- */
+function updateUI(){
+  users = loadUsers();
+  currentUser = loadCurrent();
+  if(currentUser && users[currentUser]){
+    const u = users[currentUser];
+    greeting.textContent = 'Hi, ' + u.username + ' 👋';
+    balanceEl.textContent = '$' + (u.balance || 0).toFixed(2);
+    acctInfo.textContent = 'Account: ' + u.username;
+    refLinkInput.value = 'https://baffah.com/ref/' + u.username;
+    document.getElementById('openLoginBtn').style.display = 'none';
+  } else {
+    greeting.textContent = 'Hi, Guest 👋';
+    balanceEl.textContent = '$0.00';
+    acctInfo.textContent = 'Account: N/A';
+    refLinkInput.value = '';
+    document.getElementById('openLoginBtn').style.display = 'inline-block';
+  }
+  renderActivePlans();
+}
+
+/* ----- helper find user by id/email ----- */
+function findUserByLoginId(id){ // returns username key or null
+  id = (id || '').trim();
+  for(const key in users){
+    if(key === id) return key;
+    if(users[key].email && users[key].email.toLowerCase() === id.toLowerCase()) return key;
+  }
+  return null;
+}
+
+/* ----- initial UI ----- */
+updateUI();
+showSection('homeSection');
+
+/* ----- navigation buttons ----- */
+document.getElementById('openLoginBtn').addEventListener('click', ()=> showSection('loginSection'));
+document.getElementById('openDepositBtn').addEventListener('click', ()=> showSection('depositSection'));
+document.getElementById('openReferBtn').addEventListener('click', ()=>{
+  if(!currentUser){ alert('Login to see your referral link'); showSection('loginSection'); return; }
+  showSection('referSection');
+});
+document.getElementById('svcDeposit').addEventListener('click', ()=> showSection('depositSection'));
+document.getElementById('svcInvest').addEventListener('click', ()=> showSection('investSection'));
+document.getElementById('svcStream').addEventListener('click', ()=> showSection('streamSection'));
+document.getElementById('svcWithdraw').addEventListener('click', ()=> showSection('withdrawSection'));
+document.getElementById('svcRefer').addEventListener('click', ()=> {
+  if(!currentUser){ alert('Login first'); showSection('loginSection'); return; }
+  showSection('referSection');
+});
+
+/* ----- Login / Signup ----- */
+document.getElementById('toSignup').addEventListener('click', ()=>{
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('signupForm').style.display = 'block';
+});
+document.getElementById('toLogin').addEventListener('click', ()=>{
+  document.getElementById('signupForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+});
+
+/* Signup action */
+document.getElementById('btnSignup').addEventListener('click', ()=>{
+  const username = (document.getElementById('signupUser').value || '').trim();
+  const email = (document.getElementById('signupEmail').value || '').trim();
+  const pass = (document.getElementById('signupPass').value || '').trim();
+  const ref = (document.getElementById('signupRef').value || '').trim();
+
+  if(!username || !email || !pass){ notify('Fill all signup fields'); return; }
+  if(users[username]){ notify('Username already exists'); return; }
+  // ensure email unique
+  for(const k in users){ if(users[k].email && users[k].email.toLowerCase() === email.toLowerCase()){ notify('Email already used'); return; } }
+
+  users[username] = {
+    username, email, password: pass, balance: 0,
+    investments: [], streams: [], referral: ref || null, referrals: []
+  };
+  // register referral
+  if(ref && users[ref]){ users[ref].referrals.push(username); }
+
+  saveUsers(users);
+  saveCurrent(username);
+  updateUI();
+  notify('Account created and logged in as ' + username);
+  // clear signup fields
+  document.getElementById('signupUser').value = '';
+  document.getElementById('signupEmail').value = '';
+  document.getElementById('signupPass').value = '';
+  document.getElementById('signupRef').value = '';
+  showSection('depositSection');
+});
+
+/* Login action */
+document.getElementById('btnLogin').addEventListener('click', ()=>{
+  const id = (document.getElementById('loginId').value || '').trim();
+  const pw = (document.getElementById('loginPass').value || '').trim();
+  if(!id || !pw){ notify('Fill login fields'); return; }
+  const found = findUserByLoginId(id);
+  if(!found){ notify('Invalid credentials'); return; }
+  if(users[found].password !== pw){ notify('Invalid credentials'); return; }
+  saveCurrent(found);
+  updateUI();
+  notify('Logged in as ' + found);
+  // clear login fields
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPass').value = '';
+  showSection('homeSection');
+});
+
+/* Signout helper (not UI button but easy to test in console) */
+window.signOut = function(){ saveCurrent(null); updateUI(); notify('Signed out'); };
+
+/* ----- Deposit ----- */
+document.getElementById('btnDeposit').addEventListener('click', ()=>{
+  const amt = parseFloat(document.getElementById('depositAmt').value || '0');
+  if(!currentUser){ notify('Login first'); showSection('loginSection'); return; }
+  if(isNaN(amt) || amt < 2){ notify('Minimum deposit is $2'); return; }
+  users = loadUsers();
+  users[currentUser].balance = +( (users[currentUser].balance || 0) + amt ).toFixed(2);
+  saveUsers(users);
+  updateUI();
+  notify('Deposit successful: $' + amt.toFixed(2));
+  document.getElementById('depositAmt').value = '';
+});
+
+/* ----- Invest selection and buy ----- */
+let chosenInvestAmount = 0;
+document.querySelectorAll('#investSection .plan').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    document.querySelectorAll('#investSection .plan').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');
+    chosenInvestAmount = parseFloat(el.dataset.amount) || 0;
+    document.getElementById('customDaily').textContent = 'Daily earnings: $' + (chosenInvestAmount * 0.10).toFixed(2);
+    // clear custom input
+    document.getElementById('customInvest').value = '';
+  });
+});
+
+/* custom input updates daily display */
+document.getElementById('customInvest').addEventListener('input', (e)=>{
+  const val = parseFloat(e.target.value || '0') || 0;
+  if(val > 0){
+    document.getElementById('customDaily').textContent = 'Daily earnings: $' + (val * 0.10).toFixed(2);
+    chosenInvestAmount = 0; // prefer custom if user typed
+    // we won't mark preset plans selected
+    document.querySelectorAll('#investSection .plan').forEach(x=>x.classList.remove('selected'));
+  } else {
+    document.getElementById('customDaily').textContent = 'Daily earnings: $0';
+  }
+});
+
+/* buy invest */
+document.getElementById('btnBuyInvest').addEventListener('click', ()=>{
+  if(!currentUser){ notify('Login first'); showSection('loginSection'); return; }
+  users = loadUsers();
+  const u = users[currentUser];
+  // determine amount from either chosen preset or custom
+  let amount = chosenInvestAmount || parseFloat(document.getElementById('customInvest').value || '0') || 0;
+  amount = +amount;
+  if(amount <= 0){ notify('Enter or select amount to invest'); return; }
+  if(amount > (u.balance || 0)){ notify('Insufficient balance — deposit to continue'); return; }
+  // deduct balance
+  u.balance = +((u.balance || 0) - amount).toFixed(2);
+  // compute daily (10% of amount for custom or fixed plans already use same formula)
+  const daily = +((amount * 0.10)).toFixed(2);
+  // add investment record
+  u.investments = u.investments || [];
+  u.investments.push({ id: 'inv_' + Date.now(), amount, daily, remainingDays: 60, startedAt: Date.now() });
+  saveUsers(users);
+  updateUI();
+  notify('Investment purchased: $' + amount.toFixed(2) + ' — daily $' + daily.toFixed(2));
+  // reset selections
+  chosenInvestAmount = 0;
+  document.getElementById('customInvest').value = '';
+  document.getElementById('customDaily').textContent = 'Daily earnings: $0';
+  document.querySelectorAll('#investSection .plan').forEach(x=>x.classList.remove('selected'));
+});
+
+/* ----- Stream selection and buy ----- */
+let chosenStream = 0;
+document.querySelectorAll('#streamSection .plan').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    document.querySelectorAll('#streamSection .plan').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');
+    chosenStream = parseFloat(el.dataset.price) || 0;
+  });
+});
+document.getElementById('btnBuyStream').addEventListener('click', ()=>{
+  if(!currentUser){ notify('Login first'); showSection('loginSection'); return; }
+  if(!chosenStream || chosenStream <= 0){ notify('Select a stream plan'); return; }
+  users = loadUsers();
+  const u = users[currentUser];
+  if(chosenStream > (u.balance || 0)){ notify('Insufficient balance — deposit to continue'); return; }
+  const chosenEl = Array.from(document.querySelectorAll('#streamSection .plan')).find(p => parseFloat(p.dataset.price) === chosenStream);
+  const daily = chosenEl ? parseFloat(chosenEl.dataset.daily) || 0 : 0;
+  u.balance = +((u.balance || 0) - chosenStream).toFixed(2);
+  u.streams = u.streams || [];
+  u.streams.push({ id: 'str_' + Date.now(), amount: chosenStream, daily, remainingDays: 30, startedAt: Date.now() });
+  saveUsers(users);
+  updateUI();
+  notify('Stream plan purchased: $' + chosenStream.toFixed(2) + ' — daily $' + daily.toFixed(2));
+  chosenStream = 0;
+  document.querySelectorAll('#streamSection .plan').forEach(x=>x.classList.remove('selected'));
+});
+
+/* ----- Withdraw ----- */
+document.getElementById('btnWithdraw').addEventListener('click', ()=>{
+  if(!currentUser){ notify('Login first'); showSection('loginSection'); return; }
+  const amt = parseFloat(document.getElementById('withdrawAmt').value || '0');
+  const acc = (document.getElementById('withdrawAcc').value || '').trim();
+  const name = (document.getElementById('withdrawName').value || '').trim();
+  if(isNaN(amt) || amt < 10){ notify('Minimum withdrawal is $10'); return; }
+  users = loadUsers();
+  const u = users[currentUser];
+  if(amt > (u.balance || 0)){ notify('Insufficient balance'); return; }
+  if(!acc || !name){ notify('Provide account number and name'); return; }
+  u.balance = +((u.balance || 0) - amt).toFixed(2);
+  saveUsers(users);
+  updateUI();
+  notify('Withdrawal requested: $' + amt.toFixed(2) + ' to ' + name + ' (' + acc + ')');
+  document.getElementById('withdrawAmt').value=''; document.getElementById('withdrawAcc').value=''; document.getElementById('withdrawName').value='';
+});
+
+/* ----- Referral copy ----- */
+document.getElementById('btnCopyRef').addEventListener('click', ()=>{
+  if(!currentUser){ notify('Login to copy referral'); showSection('loginSection'); return; }
+  const txt = refLinkInput.value;
+  navigator.clipboard?.writeText(txt).then(()=> notify('Referral link copied'), ()=> { notify('Copy failed — long-press to copy'); });
+});
+
+/* ----- Notifications button ----- */
+notifBtn.addEventListener('click', ()=> showSection('notifSection'));
+
+/* ----- Active plans render ----- */
+function renderActivePlans(){
+  const out = document.getElementById('activePlans');
+  out.innerHTML = '';
+  if(!currentUser || !users[currentUser]){ out.innerHTML = '<p class="small">Login to see active plans.</p>'; return; }
+  const u = users[currentUser];
+  const plans = (u.investments || []).concat(u.streams || []);
+  if(plans.length === 0){ out.innerHTML = '<p class="small">No active plans.</p>'; return; }
+  plans.forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'notification';
+    div.textContent = `${p.id} — amount $${(+p.amount).toFixed(2)} — daily $${(+p.daily || 0).toFixed(2)} — remaining days: ${p.remainingDays}`;
+    out.appendChild(div);
+  });
+}
+
+/* ----- Daily earnings loop (every 24h) ----- */
+/* Note: This credits earnings while the app is open every 24 hours. For offline retroactive credits you'd need timestamp math. */
+setInterval(()=>{
+  // process for all users when app stays open
+  users = loadUsers();
+  let anyChange = false;
+  for(const uname in users){
+    const u = users[uname];
+    // investments
+    if(u.investments){
+      u.investments.forEach(inv=>{
+        if(inv.remainingDays > 0){
+          u.balance = +((u.balance || 0) + (inv.daily || 0)).toFixed(2);
+          inv.remainingDays = Math.max(0, inv.remainingDays - 1);
+          anyChange = true;
+        }
+      });
+    }
+    // streams
+    if(u.streams){
+      u.streams.forEach(st=>{
+        if(st.remainingDays > 0){
+          u.balance = +((u.balance || 0) + (st.daily || 0)).toFixed(2);
+          st.remainingDays = Math.max(0, st.remainingDays - 1);
+          anyChange = true;
+        }
+      });
+    }
+  }
+  if(anyChange){ saveUsers(users); updateUI(); notify('Daily earnings processed for active plans (if any).'); }
+}, 24 * 60 * 60 * 1000); // 24h
+
+/* ----- helpful: process daily earnings manually for testing (not used normally) ----- */
+/* window.processEarningsNow = function(){ ... }  */ 
+
+// make sure UI starts with fresh data
+updateUI();
+
+</script>
+</body>
+</html>
